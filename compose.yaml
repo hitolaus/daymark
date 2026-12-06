@@ -1,0 +1,14 @@
+services:
+  daymark:
+    image: daymark:local
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DAYMARK_TIME_ZONE: "${DAYMARK_TIME_ZONE:-}"
+    volumes:
+      - household:/app/data
+    restart: unless-stopped
+    init: true
+volumes:
+  household:
