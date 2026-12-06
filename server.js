@@ -196,9 +196,11 @@ function json(res, code, body) {
 }
 const files = new Map([
   ['/','index.html'], ['/app.js','app.js'], ['/style.css','style.css'], ['/display.woff2','display.woff2'], ['/text.woff2','text.woff2'], ['/mark.svg','mark.svg'], ['/star-sticker.webp','star-sticker.webp'],
+  ['/manifest.webmanifest','manifest.webmanifest'],
+  ...[180, 192, 512].map(size => [`/icon-${size}.png`, `icon-${size}.png`]),
   ...Array.from({ length: 4 }, (_, i) => ['/portrait-' + i + '.webp', 'portrait-' + i + '.webp'])
 ]);
-const contentTypes = { html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8', webp:'image/webp', woff2:'font/woff2', svg:'image/svg+xml' };
+const contentTypes = { html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8', webp:'image/webp', png:'image/png', woff2:'font/woff2', svg:'image/svg+xml', webmanifest:'application/manifest+json' };
 
 createServer(async (req, res) => {
   try {
@@ -237,4 +239,4 @@ createServer(async (req, res) => {
     if (!error.status && error.code !== 'ENOENT') console.error(error);
     if (!res.headersSent) json(res, error.status || (error.code === 'ENOENT' ? 404 : 500), { error: error.status ? error.message : 'Daymark could not finish that request.' });
   }
-}).listen(Number(process.env.PORT || 3000), '0.0.0.0', () => console.log('Daymark is ready.'));
+}).listen(Number(process.env.PORT || 3000), process.env.HOST || '0.0.0.0', () => console.log('Daymark is ready.'));

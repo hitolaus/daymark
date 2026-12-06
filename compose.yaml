@@ -1,14 +1,14 @@
 services:
   daymark:
-    image: daymark:local
-    build: .
-    ports:
-      - "3000:3000"
-    environment:
-      DAYMARK_TIME_ZONE: "${DAYMARK_TIME_ZONE:-}"
-    volumes:
-      - household:/app/data
+    image: hitolaus/daymark:latest
+    container_name: daymark
+    network_mode: host
     restart: unless-stopped
     init: true
-volumes:
-  household:
+    environment:
+      DATA_DIR: /app/data
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DAYMARK_TIME_ZONE: "${DAYMARK_TIME_ZONE:-}"
+    volumes:
+      - ./data:/app/data

@@ -106,7 +106,7 @@ The purple masthead puts the current date and time at the top. A seven-day agend
 
 ## Colors
 
-Deep purple anchors the masthead. A brighter purple marks primary form actions. The near-white agenda uses one row surface with fine separators. Purple Today and Tomorrow labels sit beside their dates.
+Deep purple anchors the masthead. A brighter purple marks primary form actions. The agenda alternates near-white and pale lavender day rows with fine separators. Today has a pale gold background, and purple Today and Tomorrow labels sit beside their dates.
 
 Star Club uses a pink panel with alternating pink, lavender, gold, and mint cards. Each person has a persistent portrait-ring color alongside their name. Gold marks the portrait’s award affordance, earned stars in each collection, and the trophy beside the Sunday result.
 

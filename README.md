@@ -6,12 +6,15 @@ Daymark displays your family calendar and a weekly star game on a portrait-mount
 
 Use a Raspberry Pi with Docker Engine and the Docker Compose plugin installed. The packaged image targets 64-bit Raspberry Pi OS (`aarch64`). On the same network as the Pi, use the iPad’s Safari browser to open `http://raspberrypi.local:3000`. Use the Pi’s actual hostname or LAN IP address if it differs.
 
-### Build from the project
+### Run the Docker Hub image with Compose
 
-Unpack the source archive, open a terminal in the `daymark` folder, and run:
+Save `compose.yaml` in `~/daymark` on the Pi. From that directory, create the data folder before starting Daymark. The image runs as UID 1000 and needs write access to this folder.
 
 ```sh
-docker compose up -d --build
+mkdir -p data
+chmod 700 data
+sudo chown 1000:1000 data
+docker compose up -d --pull always --wait --wait-timeout 90
 ```
 
 ### Run a prebuilt ARM64 image
@@ -25,11 +28,13 @@ docker run -d --name daymark --restart unless-stopped -p 3000:3000 \
   --mount source=daymark_household,target=/app/data daymark:arm64
 ```
 
-These are two installation methods. Use one on a given port. Initial setup starts with an empty household. The container runs as an unprivileged user and keeps profiles, photos, calendar settings, and star history in its persistent Docker volume. Use `docker compose down` without `-v` if you want to stop the app and preserve data. Run only one Daymark instance against a volume.
+Use one installation method on port 3000. Daymark stores profiles, photos, calendar settings, and star history in `~/daymark/data` with Compose, or in the named volume with `docker run`. An empty data directory starts a new household.
 
 ## Upgrade an existing installation
 
-With Compose, replace the source files in the same project directory and run `docker compose up -d --build`. Keep the project name and its volume.
+With Compose, run `docker compose up -d --pull always --wait --wait-timeout 90` from `~/daymark`. Keep the existing `data` folder.
+
+If upgrading from the older Compose file that used a named `household` volume, stop Daymark and copy its data into `~/daymark/data` before starting with the new file. Keep the old named volume until you verify that the household appears in the updated app.
 
 If you installed with `docker run`, load the new image, run `docker stop daymark` and `docker rm daymark`, then repeat the `docker run` command with the same volume. Removing the container this way preserves the named volume.
 
@@ -38,7 +43,7 @@ If you installed with `docker run`, load the new image, run `docker stop daymark
 1. Open **Settings** using the gear in the top-right corner. Paste your shared calendar’s iCal subscription address. The Pi refreshes it roughly every five minutes and displays event times in the iPad’s local timezone. The app supports timed, all-day, and recurring events. Only the container contacts your calendar provider, and its subscription address is kept out of the browser state response.
 2. Tap **Add person**. Use **Take photo** to request the iPad’s camera picker, or **Choose photo** to use an existing image. Each person’s picture appears in a round frame with its own border color. Tap a person’s name to edit their profile.
 3. When someone helps out, tap their portrait and solve the multiplication question on Daymark’s keypad. A correct answer adds one star to their collection. Use **Activity** to undo a star given in the current round.
-4. For a full-height launch shortcut, use Safari’s **Share → Add to Home Screen**.
+4. On the iPad, open Daymark in Safari and choose **Share → Add to Home Screen**. Leave **Open as Web App** enabled if Safari shows that option, then tap **Add**. Launch Daymark from its Home Screen icon to use it without Safari’s address and tab bars.
 
 ## Look ahead
 
@@ -54,4 +59,19 @@ For Google Calendar, find **Secret address in iCal format** in the calendar’s 
 
 ## Development
 
-Use Node.js 22 or newer. Run `npm ci` and `npm start`. To enable synthetic calendar events, portraits, and stars, run `DAYMARK_DEMO=1 DATA_DIR=/tmp/daymark-demo npm start`. The demo portraits depict fictional people and were generated for this example. The Star Club sticker is also generated artwork. Fraunces and Manrope are supplied with their SIL Open Font Licenses in `public/`.
+Use Node.js 22.13+ (on the 22.x line) or Node.js 24+. From the project directory, run the following commands:
+
+```sh
+npm ci
+npm start
+```
+
+Open `http://localhost:5173`. Vite hot-updates styles and reloads the page when needed for frontend changes. Node restarts the API after backend changes, and Vite proxies browser API requests to it. Press Ctrl+C to stop both processes. Development data lives in `data/development` by default.
+
+For sample events, portraits, and stars, run `DAYMARK_DEMO=1 DATA_DIR=/tmp/daymark-demo npm start`. To preview on an iPad on the same trusted network, run `npm start -- --host` and open the network URL Vite prints.
+
+The demo portraits depict fictional people and were generated for this example. The Star Club sticker is also generated artwork. Fraunces and Manrope are supplied with their SIL Open Font Licenses in `public/`.
+
+## GitHub Actions
+
+Branch pushes run `npm run lint` and `npm test`. Publish a GitHub Release with a tag such as `v1.0.0` to build and push `hitolaus/daymark:v1.0.0` for Linux ARM64 and AMD64. Stable releases also update `hitolaus/daymark:latest`. The release workflow uses the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` GitHub Actions secrets.

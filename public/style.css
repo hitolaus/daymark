@@ -45,6 +45,8 @@ main{width:min(100%,928px);margin:0 auto;padding:29px 34px 25px}
 .agenda-days,.day-events{list-style:none;padding:0;margin:0}
 .agenda-day{display:grid;grid-template-columns:154px minmax(0,1fr);align-items:start;gap:14px;padding:8px 14px;min-height:50px}
 .agenda-day+.agenda-day{border-top:1px solid var(--line)}
+.agenda-days > .agenda-day:nth-child(even){background:#eeebff}
+.agenda-days > .agenda-day[aria-current="date"]{background:#fff3cb}
 .agenda-date{font-size:1rem;line-height:1.2;font-weight:800;min-width:0;overflow-wrap:anywhere}
 .agenda-date-detail{display:block;color:var(--muted);font-size:.73rem;font-weight:700;margin-top:3px}
 .agenda-relative{color:#682b9a;font-weight:800}
