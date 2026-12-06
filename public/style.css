@@ -11,7 +11,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 a{color:inherit;text-underline-offset:.18em}
 h1,h2,h3,p{margin:0}
 svg{display:block;width:21px;height:21px;flex-shrink:0}
-.masthead{position:relative;overflow:hidden;background:var(--forest);color:#fff5fb;padding:24px max(34px,calc((100vw - 860px)/2)) 33px}
+.masthead{--masthead-top-padding:24px;position:relative;overflow:hidden;background:var(--forest);color:#fff5fb;padding:calc(var(--masthead-top-padding) + env(safe-area-inset-top,0px)) max(34px,calc((100vw - 860px)/2)) 33px}
 .masthead::after{content:"";position:absolute;pointer-events:none;right:calc(max(34px, (100vw - 860px)/2) - 128px);bottom:-218px;width:396px;aspect-ratio:1;border-radius:50%;border:1px solid #d7adff46;box-shadow:0 0 0 23px #50268b,0 0 0 24px #d7adff46,0 0 0 47px #50268b,0 0 0 48px #d7adff46,0 0 0 71px #50268b,0 0 0 72px #d7adff46}
 .topline,.dateline{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-size:23px;font-weight:800;letter-spacing:-.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
@@ -81,7 +81,7 @@ input:not([type=file]),select{background:#fff9fd;width:100%;min-height:44px;padd
 @keyframes notify{from{transform:translateY(7px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#toast{animation:none!important}}
 @media(max-width:570px){
-  .masthead{padding:16px 15px 22px}
+  .masthead{--masthead-top-padding:16px;padding-inline:15px;padding-bottom:22px}
   .dateline{margin-top:15px}
   #weekday{font-size:.66rem}
   main{padding:18px 12px}

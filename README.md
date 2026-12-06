@@ -17,6 +17,8 @@ sudo chown 1000:1000 data
 docker compose up -d --pull always --wait --wait-timeout 90
 ```
 
+If Daymark logs `EACCES` while saving `/app/data/household.json.tmp`, run `sudo chown -R 1000:1000 ./data` from the Compose directory on the Pi. This fixes ownership of the bind mount and any files copied into it. Retry the save after changing ownership.
+
 ### Run a prebuilt ARM64 image
 
 If using the separately supplied image archive, copy it to the Pi and run:

@@ -11,4 +11,8 @@ services:
       PORT: "3000"
       DAYMARK_TIME_ZONE: "${DAYMARK_TIME_ZONE:-}"
     volumes:
-      - ./data:/app/data
+      - type: bind
+        source: ./data
+        target: /app/data
+        bind:
+          create_host_path: false
