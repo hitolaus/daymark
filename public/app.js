@@ -23,6 +23,23 @@ const sameDay = (a,b) => key(a) === key(b);
 const dateText = date => format(date,{month:'short',day:'numeric'});
 const timeOptions = {hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
 const palette = ['#dc3685','#7859da','#c97c00','#159a7e','#367ccc','#c14459','#61901d','#ba598d'];
+const themes = { midnight: 'Midnight', plum: 'Plum', ember: 'Ember', rose: 'Rose' };
+const themeKey = 'daymark.theme';
+const themeRoot = document.documentElement;
+const themeColor = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(theme) {
+  themeRoot.dataset.theme = Object.hasOwn(themes, theme) ? theme : 'midnight';
+  themeColor.content = getComputedStyle(themeRoot).getPropertyValue('--masthead').trim();
+}
+
+let savedTheme;
+try {
+  savedTheme = localStorage.getItem(themeKey);
+} catch {
+  // The theme can still be changed when browser storage is unavailable.
+}
+applyTheme(savedTheme);
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const statePath = '/api/state?zone=' + encodeURIComponent(timeZone);
 let today = new Date();
@@ -71,14 +88,14 @@ function tick() {
 function inviteEvents(date) {
   if (date < move(today,0) || date >= move(today,7)) return [];
   const day = date.getDay();
-  if (day === 6) return [{name:'Soccer game',label:'10:00',location:'Maple Park'}];
+  if (day === 6) return [{name:'Soccer game',label:'10:00'}];
   if (day === 0) return [
-    {name:'Sunday market',label:'10:00',location:'Town square'},
-    {name:'Dinner with Grandma',label:'17:30',location:''}
+    {name:'Sunday market',label:'10:00'},
+    {name:'Dinner with Grandma',label:'17:30'}
   ];
-  if (day === 1) return [{name:'Olive’s piano lesson',label:'16:30',location:'Music studio'}];
-  if (day === 3) return [{name:'Library books due',label:'All day',location:''}];
-  if (day === 5) return [{name:'Pizza night',label:'18:30',location:'At home'}];
+  if (day === 1) return [{name:'Olive’s piano lesson',label:'16:30'}];
+  if (day === 3) return [{name:'Library books due',label:'All day'}];
+  if (day === 5) return [{name:'Pizza night',label:'18:30'}];
   return [];
 }
 function eventsOn(date) {
@@ -123,7 +140,7 @@ function calendarPanel() {
     const events = eventsOn(date);
     const eventRows = events.map(event => `<li class="event">
       <span class="event-time">${esc(event.label)}</span>
-      <div class="event-name"><strong>${esc(event.name)}</strong>${event.location ? '<small>' + esc(event.location) + '</small>' : ''}</div>
+      <strong class="event-name">${esc(event.name)}</strong>
     </li>`).join('');
     return `<li class="agenda-day"${isToday ? ' aria-current="date"' : ''}>
       <h3 class="agenda-date"><span>${esc(weekday)}</span><span class="agenda-date-detail">${relative ? '<span class="agenda-relative">' + relative + '</span> · ' : ''}<time datetime="${key(date)}">${esc(dateText(date))}</time></span></h3>
@@ -169,7 +186,7 @@ function starPanel() {
   const title = winners.length > 1 ? 'Sunday’s winners' : 'Sunday’s winner';
   const winnerNames = new Intl.ListFormat(undefined,{type:'conjunction'}).format(winners);
   const scores = state.people.map(person => `
-    <div class="star-player" data-color="${person.color % 4}">
+    <div class="star-player">
       <button type="button" class="award-portrait" data-action="star" data-id="${esc(person.id)}" aria-label="Give ${esc(person.name)} a star">
         ${avatar(person)}<span class="portrait-star">${icon('star')}</span>
       </button>
@@ -393,16 +410,35 @@ function activity() {
   showDialog('Star activity',rows || '<p class="empty">Awarded stars will appear here.</p>');
 }
 function settings() {
-  showForm('Settings',`
-    <label>Calendar subscription URL<input type="url" name="url" autocomplete="off" placeholder="https://…/calendar.ics" required></label>
-    <p class="help">${state.connected ? 'A calendar is connected. Paste a new iCal link to replace it.' : 'Paste the iCal subscription address from your family calendar.'}</p>
+  const form = showForm('Settings',`
+    <label class="theme-picker">Theme on this device
+      <select>${Object.entries(themes).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}</select>
+    </label>
+    <label>Calendar subscription URL (optional)<input type="url" name="url" autocomplete="off" placeholder="https://…/calendar.ics" aria-describedby="calendar-url-help"></label>
+    <p class="help" id="calendar-url-help">${state.connected ? 'Your calendar is connected. Enter a new iCal link to replace it.' : 'Paste the iCal subscription address from your family calendar.'}</p>
     <p class="help">Star rounds end Sundays at ${esc(state.game.roundEndTime)} (${esc(state.game.timeZone)}).</p>
     ${state.connected ? '<div class="photo-tools">' + btn('Disconnect calendar','disconnect') + '</div>' : ''}`,
-    'Save calendar',async values => {
-      await mutate({action:'calendar',url:values.get('url')});
+    'Save settings',async values => {
+      const url = values.get('url').trim();
+      if (!url) return;
+      await mutate({action:'calendar',url});
       await refreshCalendar();
       notify(calendarMessage || 'Calendar connected.');
     });
+  const calendarUrl = form.elements.namedItem('url');
+  calendarUrl.addEventListener('input', () => {
+    if (!calendarUrl.value.trim()) calendarUrl.value = '';
+  });
+  const themePicker = form.querySelector('.theme-picker select');
+  themePicker.value = themeRoot.dataset.theme;
+  themePicker.addEventListener('change', () => {
+    applyTheme(themePicker.value);
+    try {
+      localStorage.setItem(themeKey, themeRoot.dataset.theme);
+    } catch {
+      notify('This browser couldn’t remember your theme.');
+    }
+  });
 }
 function handle(event) {
   const button = event.target.closest('button[data-action]');

@@ -42,10 +42,12 @@ If you installed with `docker run`, load the new image, run `docker stop daymark
 
 ## Set up the board
 
-1. Open **Settings** using the gear in the top-right corner. Paste your shared calendar’s iCal subscription address. The Pi refreshes it roughly every five minutes and displays event times in the iPad’s local timezone. The app supports timed, all-day, and recurring events. Only the container contacts your calendar provider, and its subscription address is kept out of the browser state response.
+1. Open **Settings** using the gear in the top-right corner. To connect or replace your calendar, paste its iCal subscription address and choose **Save settings**. Leave the URL blank when changing only the theme. The Pi refreshes it roughly every five minutes and displays event times in the iPad’s local timezone. The app supports timed, all-day, and recurring events. Only the container contacts your calendar provider, and its subscription address is kept out of the browser state response.
 2. Tap **Add person**. Use **Take photo** to request the iPad’s camera picker, or **Choose photo** to use an existing image. Each person’s picture appears in a round frame with its own border color. Tap a person’s name to edit their profile.
 3. When someone helps out, tap their portrait and solve the multiplication question on Daymark’s keypad. A correct answer adds one star to their collection. Use **Activity** to undo a star given in the current round.
 4. On the iPad, open Daymark in Safari and choose **Share → Add to Home Screen**. Leave **Open as Web App** enabled if Safari shows that option, then tap **Add**. Launch Daymark from its Home Screen icon to use it without Safari’s address and tab bars.
+
+Choose **Theme on this device** in **Settings** to switch between Midnight, Plum, Ember, and Rose. The change applies immediately and is saved on the device.
 
 ## Look ahead
 

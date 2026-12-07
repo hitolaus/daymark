@@ -2,28 +2,19 @@
 name: Daymark
 description: A shared family calendar and Star Club for a portrait kitchen iPad.
 colors:
-  masthead: "#50268b"
-  masthead-text: "#fff5fb"
-  action: "#7034b5"
-  action-text: "#fff9eb"
-  wordmark-accent: "#ffc95c"
-  page: "#fff4fa"
-  paper: "#fffafd"
-  ink: "#382253"
-  muted: "#654f73"
-  line: "#ebdbee"
-  focus: "#7832bd"
-  star-club: "#ffe5f3"
-  star-title: "#662994"
-  profile-pink: "#fff2fa"
-  profile-lavender: "#eeebff"
-  profile-gold: "#fff3cb"
-  profile-mint: "#e4faef"
-  award: "#ffd46b"
-  award-hover: "#ffdf88"
-  award-text: "#53294b"
-  winner: "#572579"
-  field: "#fff9fd"
+  masthead: "#151e30"
+  page: "#10151e"
+  surface: "#192231"
+  alternate: "#212c3e"
+  today: "#393124"
+  star-club: "#181e30"
+  ink: "#ece8e1"
+  muted: "#b3bcca"
+  accent: "#b9c9ff"
+  gold: "#efc47b"
+  line: "#364358"
+  control-line: "#8593ac"
+  error: "#ffb1b8"
 typography:
   display:
     fontFamily: "Fraunces, Georgia, serif"
@@ -66,33 +57,33 @@ spacing:
 components:
   masthead:
     backgroundColor: "{colors.masthead}"
-    textColor: "{colors.masthead-text}"
+    textColor: "{colors.ink}"
   agenda:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.agenda}"
   star-club:
     backgroundColor: "{colors.star-club}"
     rounded: "{rounded.panel}"
     padding: "18px"
   profile-card:
-    backgroundColor: "{colors.profile-pink}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.profile-card}"
     padding: "11px 8px 8px"
   profile-portrait:
     rounded: "{rounded.portrait}"
   winner:
-    textColor: "{colors.winner}"
+    textColor: "{colors.ink}"
   button-secondary:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.button}"
     padding: "0 12px"
   button-primary:
-    backgroundColor: "{colors.action}"
-    textColor: "{colors.action-text}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.page}"
     rounded: "{rounded.button}"
     padding: "0 12px"
   text-field:
-    backgroundColor: "{colors.field}"
+    backgroundColor: "{colors.page}"
     textColor: "{colors.ink}"
     rounded: "{rounded.field}"
     padding: "8px 10px"
@@ -102,13 +93,13 @@ components:
 
 ## Overview
 
-The purple masthead puts the current date and time at the top. A seven-day agenda follows, with a pink Star Club panel below. A smiling gold star sticker, colorful portrait cards, and a visible score for each family member make the club easy for kids to recognize and use.
+The masthead puts the current date and time at the top. A seven-day agenda follows, with Star Club below. A smiling gold star sticker, colored portrait rings, and visible scores make the club easy for kids to recognize and use.
 
 ## Colors
 
-Deep purple anchors the masthead. A brighter purple marks primary form actions. The agenda alternates near-white and pale lavender day rows with fine separators. Today has a pale gold background, and purple Today and Tomorrow labels sit beside their dates.
+Daymark uses dark surfaces across the wall display, including dialogs and form controls. The default **Midnight** palette pairs a navy canvas with blue accents. **Plum** uses muted violet and lilac. **Ember** uses warm charcoal and copper. **Rose** uses a near-black plum canvas, a rose masthead date with ribbon-like linework, lilac weekdays, and a raspberry Today row. Its Star Club pairs dusty pink with alternating blush and lilac portrait cards. Rounded controls and rose dialog headings carry the palette into Settings and the star game. Settings applies the choice immediately and remembers it on the device.
 
-Star Club uses a pink panel with alternating pink, lavender, gold, and mint cards. Each person has a persistent portrait-ring color alongside their name. Gold marks the portrait’s award affordance, earned stars in each collection, and the trophy beside the Sunday result.
+The agenda alternates dark row surfaces with fine separators. Today has a warm highlight and a text label. Tomorrow shares its gold label color. Star Club uses subdued surfaces so portrait-ring colors, gold awards, and the trophy stay easy to spot.
 
 ## Typography
 
@@ -116,13 +107,13 @@ Fraunces sets the current date and section titles. **Star Club** uses a larger, 
 
 ## Layout
 
-The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. The agenda shows seven dated rows. Each row aligns the date, event times, and event titles, with titles wrapping as needed. Star Club uses four equal profile columns, with the round deadline and **Add person** above the cards and the result and **Activity** below.
+The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. The agenda shows seven dated rows. Weekdays and event titles use 22 px Manrope on the portrait iPad, with 18 px event times and 16 px dates. Each row aligns the date, event times, and titles, with titles wrapping as needed. Star Club uses four equal profile columns, with the round deadline and **Add person** above the cards and the result and **Activity** below.
 
-At 570 px and below, the page gutters, agenda columns, portraits, and star sticker tighten. Star Club switches to two profile columns. At 365 px and below, the range and arrows can wrap below the calendar title.
+At 570 px and below, the page gutters, agenda columns, portraits, and star sticker tighten. Star Club switches to two profile columns. At 440 px and below, the day heading sits above its events, and the range and arrows can wrap below the calendar title.
 
 ## Elevation & Depth
 
-Pastel surfaces and fine borders distinguish panels and cards. Decorative rings sit behind the masthead date and time. A translucent purple backdrop separates dialogs from the board. After a correct answer, a gold star flies from the portrait into the collection and scatters small sparks. The landing highlight and confirmation toast also work with reduced motion.
+Dark surfaces and fine borders distinguish panels and cards. Decorative rings sit behind the masthead date and time. A translucent black backdrop separates dialogs from the board. After a correct answer, a gold star flies from the portrait into the collection and scatters small sparks. The landing highlight and confirmation toast also work with reduced motion.
 
 ## Shapes
 
