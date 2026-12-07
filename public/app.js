@@ -1,4 +1,5 @@
 const paths = {
+  qr:'<path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h-3zm7 0v3m-7 4h3m4-2v2"/><path d="M6.5 6.5h0m11 0h0m-11 11h0" stroke-width="2.5"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="m9 3-.8 2.5L6 6.8l-2.6-.4-1.6 2.8 1.8 2v2.6l-1.8 2 1.6 2.8 2.6-.5L8.2 20 9 22h4l.8-2.2 2.3-1.4 2.5.5 1.7-2.8-1.8-2v-2.7l1.8-2-1.7-2.8-2.5.5-2.3-1.5L13 3z" transform="translate(1 0) scale(.96)"/>',
   trophy:'<path d="M8 3h8v6a4 4 0 0 1-8 0zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-7 0v-3h6v3"/>',
@@ -14,6 +15,7 @@ const paths = {
 const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + '</svg>';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const board = document.querySelector('#board');
+const phoneView = board.classList.contains('phone-stars');
 const dialog = document.querySelector('#dialog');
 const format = (date, options) => new Intl.DateTimeFormat(undefined, options).format(date);
 const key = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
@@ -51,9 +53,13 @@ let requestVersion = 0;
 let toastTimer;
 let syncing = false;
 let dialogInvoker;
+const pendingAwards = [];
+const celebrationDuration = 5000;
+let celebrating = false;
 
 async function request(path, data) {
   const response = await fetch(path, data ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) } : undefined);
+  if (response.status === 204) return null;
   const payload = await response.json();
   if (!response.ok) throw Object.assign(new Error(payload.error), {status:response.status});
   return payload;
@@ -62,8 +68,7 @@ async function mutate(data) {
   syncing = true;
   try {
     await request('/api/state',data);
-    state = await request(statePath);
-    render();
+    applyState(await request(statePath));
   } finally { syncing = false; }
 }
 function notify(text) {
@@ -166,18 +171,20 @@ function shortRange(first,last) {
   if (first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()) return dateText(first) + '–' + last.getDate();
   return dateText(first) + '–' + dateText(last);
 }
+function personColor(color) {
+  return palette[color] || `hsl(${Math.round(color * 137.508) % 360} 42% 46%)`;
+}
 function avatar(person) {
-  const color = palette[person.color] || `hsl(${Math.round(person.color * 137.508) % 360} 42% 46%)`;
-  return `<span class="avatar" style="--person-color:${color}">${person.photo ? `<img alt="" src="${esc(person.photo)}">` : esc(person.name.slice(0,1).toLocaleUpperCase())}</span>`;
+  return `<span class="avatar" style="--person-color:${personColor(person.color)}">${person.photo ? `<img alt="" src="${esc(person.photo)}">` : esc(person.name.slice(0,1).toLocaleUpperCase())}</span>`;
 }
 const starCount = count => count + (count === 1 ? ' star' : ' stars');
 const personName = id => state.people.find(person => person.id === id)?.name || 'Family member';
 
 function collection(count) {
   const slots = 10;
-  return `<div class="star-collection" aria-hidden="true">${Array.from({length:slots}, (_, index) =>
-    `<span class="star-slot${index < count ? ' filled' : ''}">${icon('star')}</span>`).join('')}</div>
-    <span class="star-total">${starCount(count)}</span>`;
+  return `<span class="star-total"><strong>${count}</strong> ${count === 1 ? 'star' : 'stars'}</span>
+    <div class="star-collection" aria-hidden="true">${Array.from({length:slots}, (_, index) =>
+    `<span class="star-slot${index < count ? ' filled' : ''}">${icon('star')}</span>`).join('')}</div>`;
 }
 
 function starPanel() {
@@ -186,7 +193,7 @@ function starPanel() {
   const title = winners.length > 1 ? 'Sunday’s winners' : 'Sunday’s winner';
   const winnerNames = new Intl.ListFormat(undefined,{type:'conjunction'}).format(winners);
   const scores = state.people.map(person => `
-    <div class="star-player">
+    <div class="star-player" style="--person-color:${personColor(person.color)}">
       <button type="button" class="award-portrait" data-action="star" data-id="${esc(person.id)}" aria-label="Give ${esc(person.name)} a star">
         ${avatar(person)}<span class="portrait-star">${icon('star')}</span>
       </button>
@@ -195,8 +202,8 @@ function starPanel() {
     </div>`).join('');
   return `<section class="star-club" aria-labelledby="stars-title">
     <div class="star-head">
+      <img class="star-sticker" src="/star-sticker.webp" width="380" height="249" alt="">
       <div><h2 id="stars-title">Star Club</h2><p>Tap a portrait to give a star.</p></div>
-      <img class="star-sticker" src="/star-sticker.webp" alt="">
     </div>
     <div class="round-info"><span>${icon('calendar')} Ends Sun, ${esc(dateText(fromKey(round)))} · ${esc(roundEndTime)}</span>${btn('Add person','add-person','plus')}</div>
     ${state.people.length ? '<div class="star-players">' + scores + '</div>' : '<p class="empty star-empty">Add a family member to start giving stars.</p>'}
@@ -211,8 +218,18 @@ function render() {
   const target = document.activeElement;
   const action = board.contains(target) ? target.dataset.action : null;
   const id = target?.dataset?.id;
-  board.innerHTML = calendarPanel() + starPanel() + (state.demo ? '<p class="preview-note">Sample household</p>' : '');
+  board.innerHTML = phoneView ? phoneStars() :
+    calendarPanel() + starPanel() + (state.demo ? '<p class="preview-note">Sample household</p>' : '');
   if (action) [...board.querySelectorAll('[data-action]')].find(item => item.dataset.action === action && item.dataset.id === id)?.focus({preventScroll:true});
+}
+function phoneStars() {
+  const people = state.people.map(person => `
+    <li><button class="phone-person" type="button" data-action="star" data-id="${esc(person.id)}" aria-label="Give ${esc(person.name)} a star">
+      ${avatar(person)}<span>${esc(person.name)}</span>
+    </button></li>`).join('');
+  return `<h1 id="phone-stars-title">Give a star</h1>
+    ${people ? '<p>Tap a person to give them a star.</p><ul class="phone-people">' + people + '</ul>' :
+      '<p class="empty">Add a family member on the Daymark board first.</p>'}`;
 }
 function showDialog(title, body, invoker = document.activeElement) {
   if (!dialog.open) dialogInvoker = invoker;
@@ -257,13 +274,18 @@ function editPerson(person) {
   const form = showForm(person ? 'Edit profile' : 'Add a family member',`
     <label>Name<input name="name" maxlength="32" value="${esc(person?.name)}" autocomplete="off" required autofocus></label>
     <div class="photo-tools"><span id="photo-preview">${avatar({name:person?.name || '?',photo,color})}</span>
-    ${btn('Take photo','camera','camera')}${btn('Choose photo','choose')}</div>
-    <input id="camera-file" type="file" accept="image/*" capture="user" hidden>
-    <input id="photo-file" type="file" accept="image/*" hidden>`, 'Save profile',async values => {
+    <button class="text-button profile-camera" type="button" data-action="camera">${icon('camera')}<span>Take photo</span></button></div>
+    <input id="camera-file" type="file" accept="image/*" capture="user" hidden>`, 'Save profile',async values => {
       await mutate({action:'person',id:person?.id,name:values.get('name'),photo});
       notify(person ? 'Profile updated.' : 'Family member added.');
     });
-  for (const input of form.querySelectorAll('input[type=file]')) input.onchange = async () => {
+  form.classList.add('profile-form');
+  if (person) {
+    form.querySelector('.actions').insertAdjacentHTML('afterbegin',
+      `<button class="text-button profile-delete" type="button" data-action="delete-person" data-id="${esc(person.id)}">Delete profile</button>`);
+  }
+  const input = form.querySelector('#camera-file');
+  input.onchange = async () => {
     if (!input.files[0]) return;
     const save = form.querySelector('[type=submit]');
     save.disabled = true;
@@ -275,30 +297,77 @@ function editPerson(person) {
     finally { save.disabled = false; }
   };
 }
-function celebrateStar(person) {
+function deletePerson(person) {
+  const form = showForm('Delete profile?',
+    `<p class="help">This permanently deletes ${esc(person.name)}’s profile, photo, and stars.</p>`,
+    'Delete profile', async () => {
+      await mutate({action:'delete-person',id:person.id});
+      notify('Profile deleted.');
+    });
+  form.querySelector('[type=submit]').classList.replace('primary','danger');
+  form.querySelector('[data-action=close]').focus();
+}
+function applyState(fresh) {
+  if (!phoneView && state) {
+    const previous = state.game.activity;
+    const knownIds = new Set(previous.map(award => award.id));
+    const firstKnown = fresh.game.activity.findIndex(award => knownIds.has(award.id));
+    const added = firstKnown >= 0 ? fresh.game.activity.slice(0, firstKnown) :
+      fresh.game.activity.filter(award => !previous.length || award.at >= previous[0].at);
+    pendingAwards.push(...added.reverse());
+  }
+  state = fresh;
+  render();
+}
+function playNextAward() {
+  if (celebrating || (dialog.open && !dialog.querySelector('.phone-qr'))) return;
+  while (pendingAwards.length) {
+    const award = pendingAwards.shift();
+    if (!state.game.activity.some(entry => entry.id === award.id)) continue;
+    celebrating = true;
+    celebrateStar(award.person, award.round);
+    notify(personName(award.person) + ' earned a star!');
+    setTimeout(() => {
+      celebrating = false;
+      playNextAward();
+    }, celebrationDuration);
+    break;
+  }
+}
+function celebrateStar(person, round) {
   const button = board.querySelector(`[data-action="star"][data-id="${CSS.escape(person)}"]`);
   if (!button) return;
   const card = button.closest('.star-player');
-  const target = state.game.counts[person] > 10 ? card.querySelector('.star-total') :
-    [...card.querySelectorAll('.filled')].at(-1);
-  if (!target) return;
-  target.classList.add('star-landed');
-  setTimeout(() => target.classList.remove('star-landed'), 1300);
+  const target = round === state.game.round && state.game.counts[person] <= 10 ?
+    [...card.querySelectorAll('.filled')].at(-1) : card.querySelector('.star-total');
+  const duration = celebrationDuration;
+  target?.classList.add('star-landed');
+  setTimeout(() => target?.classList.remove('star-landed'), duration);
+  document.querySelector('.star-celebration')?.remove();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const start = button.getBoundingClientRect();
-  const end = target.getBoundingClientRect();
-  const x = start.x + start.width / 2 - end.x - end.width / 2;
-  const y = start.y + start.height / 2 - end.y - end.height / 2;
-  const effect = document.createElement('span');
+  const effect = document.createElement('div');
   effect.className = 'star-celebration';
   effect.setAttribute('aria-hidden', 'true');
-  effect.innerHTML = `<span class="star-flight">${icon('star')}</span>` +
-    Array.from({length:8}, (_, index) => `<i style="--angle:${index * 45}deg"></i>`).join('');
-  effect.style.setProperty('--flight-x', x + 'px');
-  effect.style.setProperty('--flight-y', y + 'px');
-  target.append(effect);
-  setTimeout(() => effect.remove(), 1300);
+  effect.style.setProperty('--celebration-length', duration + 'ms');
+  const confetti = Array.from({length:48}, (_, index) =>
+    `<i style="--x:${2 + index * 2}%;--y:${(index * 37) % 103}%;--delay:${(index % 7) * 55}ms"></i>`).join('');
+  effect.innerHTML = `${confetti}<div class="star-celebration-message">
+    <img src="/star-sticker.webp" width="380" height="249" alt="">
+    <strong>+1</strong>
+    <p>${esc(personName(person))} earned a star!</p>
+  </div>`;
+  (dialog.open ? dialog : document.body).append(effect);
+  setTimeout(() => effect.remove(), duration);
+}
+function showStarQr() {
+  const href = new URL('/stars/', location.origin).href;
+  showDialog('Give stars by phone', `
+    <div class="phone-qr">
+      <p>Scan with your phone’s camera while connected to the same Wi-Fi.</p>
+      <img src="/api/star-qr?origin=${encodeURIComponent(location.origin)}" width="240" height="240" alt="QR code for the Daymark star page">
+      <a href="${esc(href)}" target="_blank" rel="noopener">Open the star page</a>
+    </div>`);
 }
 
 function giveStar(button) {
@@ -380,8 +449,8 @@ function giveStar(button) {
     try {
       await mutate({action:'star',person,id:challenge.id,answer:Number(answer),timeZone});
       if (form.isConnected && dialog.open) dialog.close();
-      celebrateStar(person);
-      notify(personName(person) + ' earned a star!');
+      if (phoneView) notify(personName(person) + ' earned a star!');
+      else playNextAward();
     } catch (failure) {
       error.textContent = failure.message;
       if (failure.status === 410) {
@@ -457,8 +526,8 @@ function handle(event) {
       break;
     case 'add-person': editPerson(); break;
     case 'edit-person': editPerson(state.people.find(person => person.id === id)); break;
+    case 'delete-person': deletePerson(state.people.find(person => person.id === id)); break;
     case 'camera': dialog.querySelector('#camera-file').click(); break;
-    case 'choose': dialog.querySelector('#photo-file').click(); break;
     case 'star': giveStar(button); break;
     case 'undo': undo(state.game.activity.find(entry => entry.id === id)); break;
     case 'activity': activity(); break;
@@ -474,41 +543,56 @@ function handle(event) {
   }
 }
 dialog.addEventListener('close',() => {
+  if (!phoneView) playNextAward();
   if (!dialogInvoker) return;
   if (dialogInvoker.isConnected) dialogInvoker.focus({preventScroll:true});
   else {
     const {action,id} = dialogInvoker.dataset;
     const replacement = [...board.querySelectorAll('[data-action]')].find(item =>
       item.dataset.action === action && item.dataset.id === id);
-    (replacement || board.querySelector('[data-action=activity]'))?.focus({preventScroll:true});
+    const fallback = phoneView ? 'star' : action === 'edit-person' ? 'add-person' : 'activity';
+    (replacement || board.querySelector(`[data-action=${fallback}]`))?.focus({preventScroll:true});
   }
   dialogInvoker = null;
 });
 board.addEventListener('click',handle);
 dialog.addEventListener('click',handle);
-const settingsButton = document.querySelector('#settings');
-settingsButton.innerHTML = icon('gear');
-settingsButton.onclick = () => { if (state) settings(); };
-tick();
-setInterval(tick,15000);
+if (!phoneView) {
+  const settingsButton = document.querySelector('#settings');
+  settingsButton.innerHTML = icon('gear');
+  settingsButton.onclick = () => { if (state) settings(); };
+  const qrButton = document.querySelector('#star-qr');
+  qrButton.innerHTML = icon('qr');
+  qrButton.onclick = showStarQr;
+  tick();
+  setInterval(tick,15000);
+}
+async function syncState(awardsOnly = false) {
+  if (syncing || document.hidden || (dialog.open && !dialog.querySelector('.phone-qr'))) return;
+  const previous = state;
+  const path = awardsOnly ? statePath + '&awardHead=' + encodeURIComponent(previous.game.activity[0]?.id ?? '') : statePath;
+  try {
+    const fresh = await request(path);
+    if (syncing || state !== previous || (dialog.open && !dialog.querySelector('.phone-qr'))) return;
+    if (fresh && JSON.stringify(fresh) !== JSON.stringify(previous)) {
+      applyState(fresh);
+      if (!phoneView && previous.connected && !fresh.connected) refreshCalendar();
+    }
+    if (!phoneView) {
+      playNextAward();
+      if (!awardsOnly && state.connected) refreshCalendar(false);
+    }
+  } catch {
+    // Keep the board available and retry at the next interval.
+  }
+}
 try {
-  state = await request(statePath);
-  render();
-  refreshCalendar();
-  setInterval(async () => {
-    if (syncing || dialog.open || document.hidden) return;
-    try {
-      const fresh = await request(statePath);
-      if (syncing || dialog.open) return;
-      if (JSON.stringify(fresh) !== JSON.stringify(state)) {
-        const feedChanged = fresh.connected !== state.connected;
-        state = fresh;
-        if (feedChanged && !state.connected) refreshCalendar();
-        else render();
-      }
-      if (state.connected) refreshCalendar(false);
-    } catch {}
-  },15000);
+  applyState(await request(statePath));
+  if (!phoneView) {
+    refreshCalendar();
+    setInterval(() => syncState(true), 2500);
+  }
+  setInterval(syncState,15000);
 } catch (error) {
   board.innerHTML = '<p class="empty">' + esc(error.message) + ' Refresh to try again.</p>';
 }

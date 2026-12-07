@@ -29,10 +29,10 @@ typography:
     lineHeight: 1.12
     letterSpacing: "-.027em"
   star-headline:
-    fontFamily: "Fraunces, Georgia, serif"
+    fontFamily: "Manrope, sans-serif"
     fontSize: "clamp(2.15rem, 6.2vw, 3.55rem)"
-    fontWeight: 700
-    lineHeight: 1.02
+    fontWeight: 800
+    lineHeight: 1.05
     letterSpacing: "-.04em"
   body:
     fontFamily: 'Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
@@ -97,13 +97,13 @@ The masthead puts the current date and time at the top. A seven-day agenda follo
 
 ## Colors
 
-Daymark uses dark surfaces across the wall display, including dialogs and form controls. The default **Midnight** palette pairs a navy canvas with blue accents. **Plum** uses muted violet and lilac. **Ember** uses warm charcoal and copper. **Rose** uses a near-black plum canvas, a rose masthead date with ribbon-like linework, lilac weekdays, and a raspberry Today row. Its Star Club pairs dusty pink with alternating blush and lilac portrait cards. Rounded controls and rose dialog headings carry the palette into Settings and the star game. Settings applies the choice immediately and remembers it on the device.
+Daymark uses dark surfaces across the wall display, including dialogs and form controls. The default **Midnight** palette pairs a navy canvas with blue accents. **Plum** uses muted violet and lilac. **Ember** uses warm charcoal and copper. **Rose** uses a near-black plum canvas, a rose masthead date with ribbon-like linework, lilac weekdays, and a raspberry Today row. Its Star Club pairs dusty pink with portrait cards tinted by each member’s ring color. Rounded controls and rose dialog headings carry the palette into Settings and the star game. Settings applies the choice immediately and remembers it on the device.
 
 The agenda alternates dark row surfaces with fine separators. Today has a warm highlight and a text label. Tomorrow shares its gold label color. Star Club uses subdued surfaces so portrait-ring colors, gold awards, and the trophy stay easy to spot.
 
 ## Typography
 
-Fraunces sets the current date and section titles. **Star Club** uses a larger, heavier Fraunces heading. Manrope sets the clock, event times, supporting text, buttons, and star totals. The clock, event times, and totals use tabular figures.
+Fraunces sets the current date and the calendar title. **Star Club** uses a large, heavy Manrope heading. Manrope also sets the clock, event times, supporting text, buttons, and star totals. The clock, event times, and totals use tabular figures.
 
 ## Layout
 
@@ -113,7 +113,7 @@ At 570 px and below, the page gutters, agenda columns, portraits, and star stick
 
 ## Elevation & Depth
 
-Dark surfaces and fine borders distinguish panels and cards. Decorative rings sit behind the masthead date and time. A translucent black backdrop separates dialogs from the board. After a correct answer, a gold star flies from the portrait into the collection and scatters small sparks. The landing highlight and confirmation toast also work with reduced motion.
+Dark surfaces and fine borders distinguish panels and cards. Decorative rings sit behind the masthead date and time. A translucent black backdrop separates dialogs from the board. After a correct answer, a five-second celebration fills the screen with confetti, a cheering mascot, and a large +1. Reduced motion keeps the newly earned star highlighted and shows the confirmation toast.
 
 ## Shapes
 
@@ -127,13 +127,15 @@ The default agenda starts today and displays seven consecutive days, each with a
 
 ### Star Club
 
-The Star Club header invites people to tap a portrait and pairs that instruction with the decorative star sticker. Each card shows the portrait, name, ten star slots, and the exact current-round count. Tapping the portrait opens a multiplication question with a dedicated number keypad. A correct answer adds one star.
+The Star Club header pairs its smiling star mascot with the invitation to tap a portrait. Each member’s card carries their portrait-ring color, name, a prominent current-round count, and ten round star slots. Tapping the portrait opens a multiplication question with a dedicated number keypad. A correct answer adds one star.
 
 The round ends Sundays at 20:00 in the household’s time zone. The trophy row shows the previous round’s winner or all tied winners, along with the winning score, while current totals start fresh. **Activity** shows recent awards and lets users undo awards from the current round.
 
+The QR button beside Settings opens the phone star page. The phone page shows only the family portraits and opens the same multiplication keypad as the wall display. Phone awards update the board and play its celebration.
+
 ### Profile photos
 
-The add and edit forms pair the circular preview with **Take photo** and **Choose photo**. Selecting a person’s name on the board opens their profile.
+The add and edit forms pair the circular preview with **Take photo**. Selecting a person’s name on the board opens their profile. **Delete profile** asks for confirmation before removing the profile, photo, and stars.
 
 ### Controls and forms
 

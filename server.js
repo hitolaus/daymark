@@ -4,6 +4,7 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomInt, randomUUID } from 'node:crypto';
 import ical from 'node-ical';
+import QRCode from 'qrcode';
 import { roundEndsOn, shiftDay, starGame, validZone } from './star-game.js';
 
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
@@ -72,6 +73,12 @@ function update(data) {
     await rename(temporary, database);
     state = next;
     if (data.action === 'star') challenges.delete(data.id);
+    if (data.action === 'delete-person') {
+      lastQuestions.delete(data.id);
+      for (const [id, challenge] of challenges) {
+        if (challenge.person === data.id) challenges.delete(id);
+      }
+    }
   });
   mutations = operation.catch(() => {});
   return operation;
@@ -92,6 +99,13 @@ function apply(next, data) {
       check(typeof photo === 'string' && (!photo || photo === current?.photo || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo)), 'Choose a JPEG or PNG photo.');
       if (current) Object.assign(current, { name, photo });
       else next.people.push({ id: randomUUID(), name, photo, color: next.people.length });
+      break;
+    }
+    case 'delete-person': {
+      const index = next.people.findIndex(person => person.id === data.id);
+      check(index !== -1, 'This profile is no longer available.', 404);
+      next.people.splice(index, 1);
+      next.stars = next.stars.filter(star => star.person !== data.id);
       break;
     }
     case 'star': {
@@ -196,6 +210,7 @@ function json(res, code, body) {
 }
 const files = new Map([
   ['/','index.html'], ['/app.js','app.js'], ['/style.css','style.css'], ['/display.woff2','display.woff2'], ['/text.woff2','text.woff2'], ['/mark.svg','mark.svg'], ['/star-sticker.webp','star-sticker.webp'],
+  ['/stars','stars/index.html'], ['/stars/','stars/index.html'],
   ['/manifest.webmanifest','manifest.webmanifest'],
   ...[180, 192, 512].map(size => [`/icon-${size}.png`, `icon-${size}.png`]),
   ...Array.from({ length: 4 }, (_, i) => ['/portrait-' + i + '.webp', 'portrait-' + i + '.webp'])
@@ -207,8 +222,25 @@ createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (req.method === 'GET') {
       if (url.pathname === '/api/health') return json(res, 200, { ok: true });
+      if (url.pathname === '/api/star-qr') {
+        const origin = url.searchParams.get('origin') || '';
+        check(origin.length <= 300 && URL.canParse(origin), 'Invalid Daymark address.');
+        const address = new URL(origin);
+        check(['http:', 'https:'].includes(address.protocol) && address.origin === origin, 'Invalid Daymark address.');
+        const png = await QRCode.toBuffer(new URL('/stars/', address).href, { scale: 8 });
+        res.writeHead(200, {
+          'Content-Type': 'image/png',
+          'Cache-Control': 'private, max-age=600',
+          'X-Content-Type-Options': 'nosniff'
+        });
+        return res.end(png);
+      }
       if (url.pathname === '/api/state') {
         const { calendar, people, stars } = state;
+        if (url.searchParams.get('awardHead') === (stars[0]?.id ?? '')) {
+          res.writeHead(204, { 'Cache-Control': 'no-store' });
+          return res.end();
+        }
         const game = starGame(people, stars, new Date(), householdZone(state, url.searchParams.get('zone')));
         return json(res, 200, { people, game, demo, connected: Boolean(calendar) });
       }
