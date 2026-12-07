@@ -18,15 +18,12 @@
 <body>
   <header class="masthead">
     <div class="topline">
-      <a class="brand" href="/" aria-label="Daymark home"><img src="/mark.svg" width="31" height="31" alt="">daymark<span>.</span></a>
+      <div><p id="weekday"></p><h1 id="date">Family board</h1></div>
       <div class="board-tools">
+        <time id="clock"></time>
         <button class="settings" id="star-qr" type="button" aria-label="Give stars by phone" aria-haspopup="dialog"></button>
         <button class="settings" id="settings" type="button" aria-label="Settings"></button>
       </div>
-    </div>
-    <div class="dateline">
-      <div><p id="weekday"></p><h1 id="date">Family board</h1></div>
-      <time id="clock"></time>
     </div>
   </header>
   <main id="board" aria-label="Family board">
