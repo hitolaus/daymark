@@ -71,8 +71,6 @@ components:
     padding: "11px 8px 8px"
   profile-portrait:
     rounded: "{rounded.portrait}"
-  winner:
-    textColor: "{colors.ink}"
   button-secondary:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.button}"
@@ -99,7 +97,7 @@ The masthead puts the current date and time at the top. A seven-day agenda follo
 
 Daymark uses dark surfaces across the wall display, including dialogs and form controls. The default **Midnight** palette pairs a navy canvas with blue accents. **Plum** uses muted violet and lilac. **Ember** uses warm charcoal and copper. **Rose** uses a near-black plum canvas, a rose masthead date with ribbon-like linework, lilac weekdays, and a raspberry Today row. Its Star Club pairs dusty pink with portrait cards tinted by each member’s ring color. Rounded controls and rose dialog headings carry the palette into Settings and the star game. Settings applies the choice immediately and remembers it on the device.
 
-The agenda alternates dark row surfaces with fine separators. Today has a warm highlight and a text label. Tomorrow shares its gold label color. Star Club uses subdued surfaces so portrait-ring colors, gold awards, and the trophy stay easy to spot.
+The agenda alternates dark row surfaces with fine separators. Today has a warm highlight and a text label. Tomorrow shares its gold label color. Star Club uses subdued surfaces so portrait-ring colors and gold awards stay easy to spot.
 
 ## Typography
 
@@ -107,7 +105,7 @@ Fraunces sets the current date and the calendar title. **Star Club** uses a larg
 
 ## Layout
 
-The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. The agenda shows seven dated rows. Weekdays and event titles use 22 px Manrope on the portrait iPad, with 18 px event times and 16 px dates. Each row aligns the date, event times, and titles, with titles wrapping as needed. Star Club uses four equal profile columns, with the round deadline and **Add person** above the cards and the result and **Activity** below.
+The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. The agenda shows seven dated rows. Weekdays and event titles use 22 px Manrope on the portrait iPad, with 18 px event times and 16 px dates. Each row aligns the date, event times, and titles, with titles wrapping as needed. Star Club uses four equal profile columns, with the round deadline, **Activity**, and **Add person** above the cards.
 
 At 570 px and below, the page gutters, agenda columns, portraits, and star sticker tighten. Star Club switches to two profile columns. At 440 px and below, the day heading sits above its events, and the range and arrows can wrap below the calendar title.
 
@@ -129,7 +127,7 @@ The default agenda starts today and displays seven consecutive days, each with a
 
 The Star Club header pairs its smiling star mascot with the invitation to tap a portrait. Each member’s card carries their portrait-ring color, name, a prominent current-round count, and ten round star slots. Tapping the portrait opens a multiplication question with a dedicated number keypad. A correct answer adds one star.
 
-The round ends Sundays at 20:00 in the household’s time zone. The trophy row shows the previous round’s winner or all tied winners, along with the winning score, while current totals start fresh. **Activity** shows recent awards and lets users undo awards from the current round.
+The round ends Sundays at 20:00 in the household’s time zone. Current totals start fresh each round. **Activity**, beside **Add person**, shows recent awards and lets users undo awards from the current round.
 
 The QR button beside Settings opens the phone star page. The phone page shows only the family portraits and opens the same multiplication keypad as the wall display. Phone awards update the board and play its celebration.
 

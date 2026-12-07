@@ -55,9 +55,9 @@ To give a star from a phone, open **Give stars by phone** beside **Settings** on
 
 The calendar shows seven consecutive days starting today, with a weekday on every row and Today and Tomorrow beside their dates. Use the arrows to move by a week or **Back to today** to return to the rolling view.
 
-## Weekly winners
+## Weekly rounds
 
-Sunday at 20:00 in your household’s time zone, Daymark shows the winner and starts everyone back at zero. Ties share the win. If nobody earned a star, the round has no winner. The previous result remains visible through the next round, and recent stars remain in Activity.
+Sunday at 20:00 in your household’s time zone, Daymark starts everyone back at zero. Recent stars remain in **Activity**, beside **Add person**.
 
 The household time zone is saved from the awarding device when the first star is given. To set it explicitly, set `DAYMARK_TIME_ZONE` to an IANA name such as `America/New_York` in the Compose directory’s `.env` file, or pass `-e DAYMARK_TIME_ZONE=America/New_York` to `docker run`. Keep using the same volume when upgrading. Existing profiles and calendars carry over, and the star game starts with its own scores.
 

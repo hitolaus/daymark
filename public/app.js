@@ -2,7 +2,6 @@ const paths = {
   qr:'<path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h-3zm7 0v3m-7 4h3m4-2v2"/><path d="M6.5 6.5h0m11 0h0m-11 11h0" stroke-width="2.5"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="m9 3-.8 2.5L6 6.8l-2.6-.4-1.6 2.8 1.8 2v2.6l-1.8 2 1.6 2.8 2.6-.5L8.2 20 9 22h4l.8-2.2 2.3-1.4 2.5.5 1.7-2.8-1.8-2v-2.7l1.8-2-1.7-2.8-2.5.5-2.3-1.5L13 3z" transform="translate(1 0) scale(.96)"/>',
-  trophy:'<path d="M8 3h8v6a4 4 0 0 1-8 0zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-7 0v-3h6v3"/>',
   left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12 4 4L19 6"/>',
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
@@ -177,7 +176,6 @@ function personColor(color) {
 function avatar(person) {
   return `<span class="avatar" style="--person-color:${personColor(person.color)}">${person.photo ? `<img alt="" src="${esc(person.photo)}">` : esc(person.name.slice(0,1).toLocaleUpperCase())}</span>`;
 }
-const starCount = count => count + (count === 1 ? ' star' : ' stars');
 const personName = id => state.people.find(person => person.id === id)?.name || 'Family member';
 
 function collection(count) {
@@ -188,10 +186,7 @@ function collection(count) {
 }
 
 function starPanel() {
-  const { counts, previous, round, roundEndTime } = state.game;
-  const winners = previous.winners.map(personName);
-  const title = winners.length > 1 ? 'Sunday’s winners' : 'Sunday’s winner';
-  const winnerNames = new Intl.ListFormat(undefined,{type:'conjunction'}).format(winners);
+  const { counts, round, roundEndTime } = state.game;
   const scores = state.people.map(person => `
     <div class="star-player" style="--person-color:${personColor(person.color)}">
       <button type="button" class="award-portrait" data-action="star" data-id="${esc(person.id)}" aria-label="Give ${esc(person.name)} a star">
@@ -205,12 +200,8 @@ function starPanel() {
       <img class="star-sticker" src="/star-sticker.webp" width="380" height="249" alt="">
       <div><h2 id="stars-title">Star Club</h2><p>Tap a portrait to give a star.</p></div>
     </div>
-    <div class="round-info"><span>${icon('calendar')} Ends Sun, ${esc(dateText(fromKey(round)))} · ${esc(roundEndTime)}</span>${btn('Add person','add-person','plus')}</div>
+    <div class="round-info"><span>${icon('calendar')} Ends Sun, ${esc(dateText(fromKey(round)))} · ${esc(roundEndTime)}</span><div class="round-actions">${btn('Activity','activity','history')}${btn('Add person','add-person','plus')}</div></div>
     ${state.people.length ? '<div class="star-players">' + scores + '</div>' : '<p class="empty star-empty">Add a family member to start giving stars.</p>'}
-    <div class="star-footer">
-      <div class="winner">${icon('trophy')}<div><span>${winners.length ? title : 'Previous round'} · ${esc(dateText(fromKey(previous.round)))}</span><strong>${winners.length ? esc(winnerNames) + ' · ' + starCount(previous.score) : 'No stars recorded'}</strong></div></div>
-      ${btn('Activity','activity','history')}
-    </div>
   </section>`;
 }
 function render() {
