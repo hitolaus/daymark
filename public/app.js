@@ -197,8 +197,8 @@ function starPanel() {
     </div>`).join('');
   return `<section class="star-club" aria-labelledby="stars-title">
     <div class="star-head">
-      <img class="star-sticker" src="/star-sticker.webp" width="380" height="249" alt="">
       <div><h2 id="stars-title">Star Club</h2><p>Tap a portrait to give a star.</p></div>
+      <img class="star-sticker" src="/star-sticker.webp" width="380" height="249" alt="">
     </div>
     <div class="round-info"><span>${icon('calendar')} Ends Sun, ${esc(dateText(fromKey(round)))} · ${esc(roundEndTime)}</span><div class="round-actions">${btn('Activity','activity','history')}${btn('Add person','add-person','plus')}</div></div>
     ${state.people.length ? '<div class="star-players">' + scores + '</div>' : '<p class="empty star-empty">Add a family member to start giving stars.</p>'}
