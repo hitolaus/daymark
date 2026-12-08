@@ -143,8 +143,8 @@ function calendarPanel() {
     const relative = isToday ? 'Today' : isTomorrow ? 'Tomorrow' : '';
     const events = eventsOn(date);
     const eventRows = events.map(event => `<li class="event">
-      <strong class="event-name">${esc(event.name)}</strong>
       <span class="event-time">${esc(event.label)}</span>
+      <strong class="event-name">${esc(event.name)}</strong>
     </li>`).join('');
     return `<li class="agenda-day"${isToday ? ' aria-current="date"' : ''}>
       <h3 class="agenda-date"><span>${esc(weekday)}</span><span class="agenda-date-detail">${relative ? '<span class="agenda-relative">' + relative + '</span> · ' : ''}<time datetime="${key(date)}">${esc(dateText(date))}</time></span></h3>

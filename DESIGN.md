@@ -105,7 +105,7 @@ Fraunces sets the current date and the calendar title. **Star Club** uses a larg
 
 ## Layout
 
-The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. On portrait tablets, the board uses the full width with 16 px side padding or the device’s safe-area inset, whichever is larger. The header aligns to the same edges. The agenda shows seven dated rows. On the portrait iPad, event titles use 24 px Manrope, weekdays use 22 px, event times use 18 px, and dates use 16 px. The weekday and date sit on the left, event titles wrap in the middle, and times align on the right. Star Club uses four equal profile columns, with the round deadline, **Activity**, and **Add person** above the cards.
+The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. On portrait tablets, the board uses the full width with 16 px side padding or the device’s safe-area inset, whichever is larger. The header aligns to the same edges. The agenda shows seven dated rows. On the portrait iPad, event titles use 24 px Manrope, weekdays use 22 px, event times use 18 px, and dates use 16 px. The weekday and date sit on the left. On wider agendas, two events can share a row, with the time directly above each title. On narrower agendas, events stack with the time before the title. Star Club uses four equal profile columns, with the round deadline, **Activity**, and **Add person** above the cards.
 
 At 570 px and below, the page gutters, agenda columns, portraits, and star sticker tighten. Star Club switches to two profile columns. At 440 px and below, the day heading sits above its events, and the range and arrows can wrap below the calendar title.
 
@@ -121,7 +121,7 @@ Panels and controls use gently rounded rectangles, with a circular Settings butt
 
 ### Weekly calendar
 
-The default agenda starts today and displays seven consecutive days, each with a date and all of its events. Every row leads with its weekday. Today and Tomorrow appear beside the date as secondary labels. A consistent weekday column and aligned times let readers scan from the day to its plans. Empty days say “No plans.” The arrows move seven days, and **Back to today** restores the rolling window.
+The default agenda starts today and displays seven consecutive days, each with a date and all of its events. Every row leads with its weekday. Today and Tomorrow appear beside the date as secondary labels. A consistent weekday column and closely paired times and titles let readers scan from the day to its plans. Empty days say “No plans.” The arrows move seven days, and **Back to today** restores the rolling window.
 
 ### Star Club
 
