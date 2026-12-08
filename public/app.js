@@ -143,8 +143,8 @@ function calendarPanel() {
     const relative = isToday ? 'Today' : isTomorrow ? 'Tomorrow' : '';
     const events = eventsOn(date);
     const eventRows = events.map(event => `<li class="event">
-      <span class="event-time">${esc(event.label)}</span>
       <strong class="event-name">${esc(event.name)}</strong>
+      <span class="event-time">${esc(event.label)}</span>
     </li>`).join('');
     return `<li class="agenda-day"${isToday ? ' aria-current="date"' : ''}>
       <h3 class="agenda-date"><span>${esc(weekday)}</span><span class="agenda-date-detail">${relative ? '<span class="agenda-relative">' + relative + '</span> · ' : ''}<time datetime="${key(date)}">${esc(dateText(date))}</time></span></h3>
@@ -160,9 +160,9 @@ function calendarPanel() {
   return `<section class="calendar" aria-labelledby="calendar-title">
     <div class="section-head calendar-head">
       <div class="section-title">${icon('calendar')}<h2 id="calendar-title">Family calendar</h2></div>
-      <div class="week-controls">${iconBtn('Previous week','prev','left')}<strong aria-live="polite">${esc(range)}</strong>${iconBtn('Next week','next','right')}</div>
+      <div class="week-controls">${returnButton}${iconBtn('Previous week','prev','left')}<strong aria-live="polite">${esc(range)}</strong>${iconBtn('Next week','next','right')}</div>
     </div>
-    ${returnButton || calendar.stale ? `<div class="calendar-status">${calendar.stale ? '<span>Last synced schedule</span>' : ''}${returnButton}</div>` : ''}
+    ${calendar.stale ? '<div class="calendar-status">Last synced schedule</div>' : ''}
     <div class="agenda">${agendaContents}</div>
     </section>`;
 }
