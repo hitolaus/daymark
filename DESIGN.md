@@ -105,7 +105,7 @@ Fraunces sets the current date and the calendar title. **Star Club** uses a larg
 
 ## Layout
 
-The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. The agenda shows seven dated rows. Weekdays and event titles use 22 px Manrope on the portrait iPad, with 18 px event times and 16 px dates. Each row aligns the date, event times, and titles, with titles wrapping as needed. Star Club uses four equal profile columns, with the round deadline, **Activity**, and **Add person** above the cards.
+The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. On portrait tablets, the board uses the full width with 16 px side padding or the device’s safe-area inset, whichever is larger. The header aligns to the same edges. The agenda shows seven dated rows. Weekdays and event titles use 22 px Manrope on the portrait iPad, with 18 px event times and 16 px dates. Each row aligns the date, event times, and titles, with titles wrapping as needed. Star Club uses four equal profile columns, with the round deadline, **Activity**, and **Add person** above the cards.
 
 At 570 px and below, the page gutters, agenda columns, portraits, and star sticker tighten. Star Club switches to two profile columns. At 440 px and below, the day heading sits above its events, and the range and arrows can wrap below the calendar title.
 
