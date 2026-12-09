@@ -202,7 +202,7 @@ async function getCalendar(date) {
       console.warn('Skipped an event with an invalid recurrence:', error.name);
     }
   }
-  return { events, stale: Date.now() - feed.time > 300_000 };
+  return { events, stale: Date.now() - feed.time > 300_000, lastSyncedAt: new Date(feed.time).toISOString() };
 }
 function json(res, code, body) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });

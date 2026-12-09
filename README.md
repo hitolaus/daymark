@@ -53,7 +53,7 @@ To give a star from a phone, open **Give stars by phone** beside **Settings** on
 
 ## Look ahead
 
-The calendar shows seven consecutive days starting today, with a weekday on every row and Today and Tomorrow beside their dates. Use the arrows to move by a week or **Back to today** to return to the rolling view.
+The calendar shows Monday through Sunday and highlights today. Use the arrows to move by a week or **Back to this week** to return to the current week.
 
 ## Weekly rounds
 

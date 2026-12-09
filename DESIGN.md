@@ -97,7 +97,7 @@ The masthead puts the current date and time at the top. A seven-day agenda follo
 
 Daymark uses dark surfaces across the wall display, including dialogs and form controls. The default **Midnight** palette pairs a navy canvas with blue accents. **Plum** uses muted violet and lilac. **Ember** uses warm charcoal and copper. **Rose** uses a near-black plum canvas, a rose masthead date with ribbon-like linework, lilac weekdays, and a raspberry Today row. Its Star Club pairs dusty pink with portrait cards tinted by each member’s ring color. Rounded controls and rose dialog headings carry the palette into Settings and the star game. Settings applies the choice immediately and remembers it on the device.
 
-The agenda alternates dark row surfaces with fine separators. Today has a warm highlight and a text label. Tomorrow shares its gold label color. Star Club uses subdued surfaces so portrait-ring colors and gold awards stay easy to spot.
+The agenda alternates dark row surfaces with fine separators. Today has a warm highlight and a gold text label. Star Club uses subdued surfaces so portrait-ring colors and gold awards stay easy to spot.
 
 ## Typography
 
@@ -105,9 +105,9 @@ Fraunces sets the current date and the calendar title. **Star Club** uses a larg
 
 ## Layout
 
-The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. On portrait tablets, the board uses the full width with 16 px side padding or the device’s safe-area inset, whichever is larger. The header aligns to the same edges. The agenda shows seven dated rows. On the portrait iPad, event titles use 24 px Manrope, weekdays use 22 px, event times use 18 px, and dates use 16 px. The weekday and date sit on the left. On wider agendas, two events can share a row, with the time directly above each title. On narrower agendas, events stack with the time before the title. Star Club uses four equal profile columns, with the round deadline, **Activity**, and **Add person** above the cards.
+The calendar and Star Club share a centered column up to 928 px wide, including 34 px side padding. On portrait tablets, the board uses the full width with 16 px side padding or the device’s safe-area inset, whichever is larger. The header aligns to the same edges. The agenda shows seven dated rows. On the portrait iPad, event titles use 24 px Manrope, weekdays use 22 px, event times use 18 px, and dates use 16 px. The weekday and date sit on the left. On wider agendas, two events can share a row, with the time directly above each title. On narrower agendas, events stack with the time before the title. Star Club fits up to four equal profile columns to the household size, with the round deadline, **Activity**, and **Add person** above the cards.
 
-At 570 px and below, the page gutters, agenda columns, portraits, and star sticker tighten. Star Club switches to two profile columns. At 440 px and below, the day heading sits above its events, and the range and arrows can wrap below the calendar title.
+At 570 px and below, the page gutters, agenda columns, portraits, and star sticker tighten. Star Club uses up to two profile columns. At 440 px and below, the day heading sits above its events, and the range and arrows can wrap below the calendar title.
 
 ## Elevation & Depth
 
@@ -121,11 +121,11 @@ Panels and controls use gently rounded rectangles, with a circular Settings butt
 
 ### Weekly calendar
 
-The default agenda starts today and displays seven consecutive days, each with a date and all of its events. Every row leads with its weekday. Today and Tomorrow appear beside the date as secondary labels. A consistent weekday column and closely paired times and titles let readers scan from the day to its plans. Empty days say “No plans.” The arrows move seven days, and **Back to today** restores the rolling window.
+The agenda shows Monday through Sunday for the selected week. Every row leads with its weekday, and today has a label beside its date. A consistent weekday column and closely paired times and titles let readers scan from the day to its plans. Empty days say “No plans.” The arrows move one week, and **Back to this week** returns to the current week.
 
 ### Star Club
 
-The Star Club header pairs its smiling star mascot with the invitation to tap a portrait. Each member’s card carries their portrait-ring color, name, a prominent current-round count, and ten round star slots. Tapping the portrait opens a multiplication question with a dedicated number keypad. A correct answer adds one star.
+The Star Club header pairs its smiling star mascot with the invitation to tap a portrait. Each member’s card carries their portrait-ring color, name, a prominent current-round count, and ten round star slots. A compact +N badge shows additional stars alongside the collection. Tapping the portrait opens a multiplication question with a dedicated number keypad. A correct answer adds one star.
 
 The round ends Sundays at 20:00 in the household’s time zone. Current totals start fresh each round. **Activity**, beside **Add person**, shows recent awards and lets users undo awards from the current round.
 
@@ -133,7 +133,7 @@ The QR button beside Settings opens the phone star page. The phone page shows on
 
 ### Profile photos
 
-The add and edit forms pair the circular preview with **Take photo**. Selecting a person’s name on the board opens their profile. **Delete profile** asks for confirmation before removing the profile, photo, and stars.
+The add and edit forms pair the circular preview with **Take photo**. The pencil button at the top right of each card opens that person’s profile. **Delete profile** asks for confirmation before removing the profile, photo, and stars.
 
 ### Controls and forms
 

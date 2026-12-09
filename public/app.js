@@ -15,11 +15,14 @@ const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const esc = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const board = document.querySelector('#board');
 const phoneView = board.classList.contains('phone-stars');
+const calendarAnnouncement = document.querySelector('#calendar-announcement');
+const weekAnnouncement = document.querySelector('#week-announcement');
 const dialog = document.querySelector('#dialog');
 const format = (date, options) => new Intl.DateTimeFormat(undefined, options).format(date);
 const key = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 const fromKey = value => new Date(value + 'T12:00:00');
 const move = (date, offset) => new Date(date.getFullYear(),date.getMonth(),date.getDate()+offset);
+const mondayOf = date => move(date,-((date.getDay()+6)%7));
 const sameDay = (a,b) => key(a) === key(b);
 const dateText = date => format(date,{month:'short',day:'numeric'});
 const timeOptions = {hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
@@ -44,11 +47,15 @@ applyTheme(savedTheme);
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const statePath = '/api/state?zone=' + encodeURIComponent(timeZone);
 let today = new Date();
-let week = today;
+let currentWeek = mondayOf(today);
+let week = currentWeek;
 let state;
 let calendar = { events: [] };
+let calendarWeek;
 let calendarMessage = '';
-let requestVersion = 0;
+let calendarLoading = false;
+let calendarRequest;
+const calendarTimeout = 12_000;
 let toastTimer;
 let syncing = false;
 let dialogInvoker;
@@ -56,8 +63,8 @@ const pendingAwards = [];
 const celebrationDuration = 5000;
 let celebrating = false;
 
-async function request(path, data) {
-  const response = await fetch(path, data ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) } : undefined);
+async function request(path, data, signal) {
+  const response = await fetch(path, data ? { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data), signal } : {signal});
   if (response.status === 204) return null;
   const payload = await response.json();
   if (!response.ok) throw Object.assign(new Error(payload.error), {status:response.status});
@@ -84,13 +91,19 @@ function tick() {
   timestamp.dateTime = now.toISOString();
   timestamp.textContent = format(now,timeOptions);
   if (!sameDay(now,today)) {
-    if (sameDay(week,today)) week = now;
+    const followsCurrentWeek = sameDay(week,currentWeek);
     today = now;
-    if (state) refreshCalendar();
+    currentWeek = mondayOf(today);
+    if (followsCurrentWeek && !sameDay(week,currentWeek)) {
+      week = currentWeek;
+      if (state) refreshCalendar();
+    } else {
+      render();
+    }
   }
 }
 function inviteEvents(date) {
-  if (date < move(today,0) || date >= move(today,7)) return [];
+  if (date < currentWeek || date >= move(currentWeek,7)) return [];
   const day = date.getDay();
   if (day === 6) return [{name:'Soccer game',label:'10:00'}];
   if (day === 0) return [
@@ -115,19 +128,41 @@ function eventsOn(date) {
     .map(event => ({ ...event, label:event.allDay ? 'All day' : new Date(event.start) < start ? 'Continues' : format(new Date(event.start),timeOptions) }));
 }
 async function refreshCalendar(loading = true) {
-  const version = ++requestVersion;
-  if (!state.connected) { calendar = {events:[]}; calendarMessage = ''; return render(); }
-  if (loading) { calendarMessage = 'Loading calendar…'; render(); }
+  if (!loading && calendarLoading) return;
+  calendarRequest?.abort();
+  if (!state.connected) {
+    calendarRequest = undefined;
+    calendar = {events:[]};
+    calendarWeek = undefined;
+    calendarMessage = '';
+    calendarLoading = false;
+    return render();
+  }
+  const requestedWeek = key(week);
+  const controller = new AbortController();
+  calendarRequest = controller;
+  calendarLoading = loading;
+  if (loading) render();
+  const timeout = setTimeout(() => controller.abort(),calendarTimeout);
   try {
-    const next = await request('/api/calendar?week=' + key(week));
-    if (version !== requestVersion) return;
-    if (!loading && !calendarMessage && JSON.stringify(next) === JSON.stringify(calendar)) return;
+    const next = await request('/api/calendar?week=' + requestedWeek,undefined,controller.signal);
+    if (calendarRequest !== controller) return;
+    if (!loading && !calendarMessage && calendarWeek === requestedWeek && JSON.stringify(next) === JSON.stringify(calendar)) return;
     calendar = next;
+    calendarWeek = requestedWeek;
     calendarMessage = '';
   } catch (error) {
-    if (version !== requestVersion) return;
-    calendarMessage = error.message;
+    if (calendarRequest !== controller) return;
+    const message = error.status === 502
+      ? 'Could not load the calendar. Check the subscription address in Settings if the problem persists.'
+      : 'Could not load the calendar.';
+    if (!loading && calendarMessage === message) return;
+    calendarMessage = message;
+  } finally {
+    clearTimeout(timeout);
+    if (calendarRequest === controller) calendarRequest = undefined;
   }
+  calendarLoading = false;
   render();
 }
 const btn = (label, action, symbol, primary = false) => `<button type="button" class="button ${primary ? 'primary' : ''}" data-action="${action}">${symbol ? icon(symbol) : ''}${label}</button>`;
@@ -135,40 +170,54 @@ const iconBtn = (label, action, symbol) => `<button type="button" class="icon-bt
 function calendarPanel() {
   const days = Array.from({length:7},(_,i) => move(week,i));
   const range = shortRange(days[0], days[6]);
-  const tomorrow = move(today,1);
+  const hasSchedule = state.connected ? calendarWeek === key(week) : state.demo;
   const agendaDays = days.map(date => {
     const isToday = sameDay(date,today);
-    const isTomorrow = sameDay(date,tomorrow);
     const weekday = format(date,{weekday:'long'});
-    const relative = isToday ? 'Today' : isTomorrow ? 'Tomorrow' : '';
     const events = eventsOn(date);
     const eventRows = events.map(event => `<li class="event">
       <span class="event-time">${esc(event.label)}</span>
       <strong class="event-name">${esc(event.name)}</strong>
     </li>`).join('');
     return `<li class="agenda-day"${isToday ? ' aria-current="date"' : ''}>
-      <h3 class="agenda-date"><span>${esc(weekday)}</span><span class="agenda-date-detail">${relative ? '<span class="agenda-relative">' + relative + '</span> · ' : ''}<time datetime="${key(date)}">${esc(dateText(date))}</time></span></h3>
+      <h3 class="agenda-date"><span>${esc(weekday)}</span><span class="agenda-date-detail">${isToday ? '<span class="agenda-relative">Today</span> · ' : ''}<time datetime="${key(date)}">${esc(dateText(date))}</time></span></h3>
       ${eventRows ? '<ul class="day-events">' + eventRows + '</ul>' : '<p class="agenda-empty">No plans</p>'}
     </li>`;
   }).join('');
-  const agendaContents = calendarMessage
-    ? '<p class="empty" role="status">' + esc(calendarMessage) + '</p>'
-    : state.connected || state.demo
-      ? '<ol class="agenda-days" aria-label="Seven-day schedule">' + agendaDays + '</ol>'
+  const agendaContents = hasSchedule
+    ? '<ol class="agenda-days" aria-label="Seven-day schedule">' + agendaDays + '</ol>'
+    : state.connected
+      ? ''
       : '<p class="empty"><button type="button" data-action="settings">Connect your shared calendar</button></p>';
-  const returnButton = sameDay(week,today) ? '' : '<button type="button" class="button" data-action="today">Back to today</button>';
+  const returnButton = sameDay(week,currentWeek) ? '' : '<button type="button" class="button" data-action="this-week">Back to this week</button>';
   return `<section class="calendar" aria-labelledby="calendar-title">
     <div class="section-head calendar-head">
       <div class="section-title">${icon('calendar')}<h2 id="calendar-title">Family calendar</h2></div>
-      <div class="week-controls">${returnButton}${iconBtn('Previous week','prev','left')}<strong aria-live="polite">${esc(range)}</strong>${iconBtn('Next week','next','right')}</div>
+      <div class="week-controls">${returnButton}<div class="week-navigation">${iconBtn('Previous week','prev','left')}<strong>${esc(range)}</strong>${iconBtn('Next week','next','right')}</div></div>
     </div>
-    ${calendar.stale ? '<div class="calendar-status">Last synced schedule</div>' : ''}
-    <div class="agenda">${agendaContents}</div>
+    ${calendarStatus(hasSchedule)}
+    ${agendaContents ? '<div class="agenda">' + agendaContents + '</div>' : ''}
     </section>`;
 }
+function calendarStatus(hasSchedule) {
+  if (!state.connected) return '';
+  const syncFailed = Boolean(calendarMessage || (hasSchedule && calendar.stale));
+  if (!calendarLoading && !syncFailed && hasSchedule) return '';
+  const status = calendarLoading || !syncFailed
+    ? (hasSchedule ? 'Updating calendar…' : 'Loading calendar…')
+    : (hasSchedule ? 'Calendar could not sync.' : calendarMessage);
+  const lastSynced = hasSchedule && syncFailed && calendar.lastSyncedAt
+    ? ` <span>Last updated <time datetime="${esc(calendar.lastSyncedAt)}">${esc(format(new Date(calendar.lastSyncedAt), {month:'short',day:'numeric',...timeOptions}))}</time>.</span>`
+    : '';
+  return `<div class="calendar-status">
+    <p><strong>${esc(status)}</strong>${lastSynced}</p>
+    ${syncFailed ? `<button type="button" class="button" data-action="retry-calendar" aria-disabled="${calendarLoading}">Retry</button>` : ''}
+  </div>`;
+}
 function shortRange(first,last) {
-  if (first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()) return dateText(first) + '–' + last.getDate();
-  return dateText(first) + '–' + dateText(last);
+  const options = {month:'short',day:'numeric'};
+  if (first.getFullYear() !== last.getFullYear()) options.year = 'numeric';
+  return new Intl.DateTimeFormat(undefined,options).formatRange(first,last);
 }
 function personColor(color) {
   return palette[color] || `hsl(${Math.round(color * 137.508) % 360} 42% 46%)`;
@@ -178,21 +227,27 @@ function avatar(person) {
 }
 const personName = id => state.people.find(person => person.id === id)?.name || 'Family member';
 
+const starSlots = 10;
 function collection(count) {
-  const slots = 10;
   return `<span class="star-total"><strong>${count}</strong> ${count === 1 ? 'star' : 'stars'}</span>
-    <div class="star-collection" aria-hidden="true">${Array.from({length:slots}, (_, index) =>
-    `<span class="star-slot${index < count ? ' filled' : ''}">${icon('star')}</span>`).join('')}</div>`;
+    <div class="star-progress" aria-hidden="true">
+      <div class="star-collection">${Array.from({length:starSlots}, (_, index) =>
+        `<span class="star-slot${index < count ? ' filled' : ''}">${icon('star')}</span>`).join('')}</div>
+      ${count > starSlots ? `<span class="star-overflow">+${count - starSlots}</span>` : ''}
+    </div>`;
 }
 
 function starPanel() {
   const { counts, round, roundEndTime } = state.game;
   const scores = state.people.map(person => `
     <div class="star-player" style="--person-color:${personColor(person.color)}">
-      <button type="button" class="award-portrait" data-action="star" data-id="${esc(person.id)}" aria-label="Give ${esc(person.name)} a star">
-        ${avatar(person)}<span class="portrait-star">${icon('star')}</span>
-      </button>
-      <button type="button" class="profile-name" data-action="edit-person" data-id="${esc(person.id)}" aria-label="Edit ${esc(person.name)}’s profile">${esc(person.name)}${icon('edit')}</button>
+      <div class="player-portrait-row">
+        <button type="button" class="award-portrait" data-action="star" data-id="${esc(person.id)}" aria-label="Give ${esc(person.name)} a star">
+          ${avatar(person)}<span class="portrait-star">${icon('star')}</span>
+        </button>
+        <button type="button" class="icon-btn profile-edit" data-action="edit-person" data-id="${esc(person.id)}" aria-label="Edit ${esc(person.name)}’s profile">${icon('edit')}</button>
+      </div>
+      <span class="profile-name">${esc(person.name)}</span>
       ${collection(counts[person.id])}
     </div>`).join('');
   return `<section class="star-club" aria-labelledby="stars-title">
@@ -201,7 +256,7 @@ function starPanel() {
       <img class="star-sticker" src="/star-sticker.webp" width="380" height="249" alt="">
     </div>
     <div class="round-info"><span>${icon('calendar')} Ends Sun, ${esc(dateText(fromKey(round)))} · ${esc(roundEndTime)}</span><div class="round-actions">${btn('Activity','activity','history')}${btn('Add person','add-person','plus')}</div></div>
-    ${state.people.length ? '<div class="star-players">' + scores + '</div>' : '<p class="empty star-empty">Add a family member to start giving stars.</p>'}
+    ${state.people.length ? `<div class="star-players" style="--player-columns:${Math.min(state.people.length,4)}">${scores}</div>` : '<p class="empty star-empty">Add a family member to start giving stars.</p>'}
   </section>`;
 }
 function render() {
@@ -211,7 +266,19 @@ function render() {
   const id = target?.dataset?.id;
   board.innerHTML = phoneView ? phoneStars() :
     calendarPanel() + starPanel() + (state.demo ? '<p class="preview-note">Sample household</p>' : '');
-  if (action) [...board.querySelectorAll('[data-action]')].find(item => item.dataset.action === action && item.dataset.id === id)?.focus({preventScroll:true});
+  if (weekAnnouncement) {
+    const range = 'Showing ' + board.querySelector('.week-navigation strong').textContent;
+    if (weekAnnouncement.textContent !== range) weekAnnouncement.textContent = range;
+  }
+  if (calendarAnnouncement && !calendarLoading) {
+    const status = board.querySelector('.calendar-status p')?.textContent || '';
+    if (calendarAnnouncement.textContent !== status) calendarAnnouncement.textContent = status;
+  }
+  if (action) {
+    const replacement = [...board.querySelectorAll('[data-action]')].find(item => item.dataset.action === action && item.dataset.id === id);
+    const fallback = action === 'retry-calendar' ? board.querySelector('[data-action=next]') : null;
+    (replacement || fallback)?.focus({preventScroll:true});
+  }
 }
 function phoneStars() {
   const people = state.people.map(person => `
@@ -329,8 +396,9 @@ function celebrateStar(person, round) {
   const button = board.querySelector(`[data-action="star"][data-id="${CSS.escape(person)}"]`);
   if (!button) return;
   const card = button.closest('.star-player');
-  const target = round === state.game.round && state.game.counts[person] <= 10 ?
-    [...card.querySelectorAll('.filled')].at(-1) : card.querySelector('.star-total');
+  const target = round === state.game.round ?
+    card.querySelector('.star-overflow') || [...card.querySelectorAll('.filled')].at(-1) :
+    card.querySelector('.star-total');
   const duration = celebrationDuration;
   target?.classList.add('star-landed');
   setTimeout(() => target?.classList.remove('star-landed'), duration);
@@ -482,6 +550,8 @@ function settings() {
       const url = values.get('url').trim();
       if (!url) return;
       await mutate({action:'calendar',url});
+      calendarWeek = undefined;
+      calendarMessage = '';
       await refreshCalendar();
       notify(calendarMessage || 'Calendar connected.');
     });
@@ -510,10 +580,13 @@ function handle(event) {
       week = move(week,action === 'next' ? 7 : -7);
       refreshCalendar();
       break;
-    case 'today':
-      week = today;
+    case 'this-week':
+      week = currentWeek;
       refreshCalendar();
       board.querySelector('[data-action=next]').focus({preventScroll:true});
+      break;
+    case 'retry-calendar':
+      if (!calendarLoading) refreshCalendar();
       break;
     case 'add-person': editPerson(); break;
     case 'edit-person': editPerson(state.people.find(person => person.id === id)); break;
@@ -560,6 +633,7 @@ if (!phoneView) {
 }
 async function syncState(awardsOnly = false) {
   if (syncing || document.hidden || (dialog.open && !dialog.querySelector('.phone-qr'))) return;
+  if (!phoneView && !awardsOnly && state.connected) refreshCalendar(false);
   const previous = state;
   const path = awardsOnly ? statePath + '&awardHead=' + encodeURIComponent(previous.game.activity[0]?.id ?? '') : statePath;
   try {
@@ -567,11 +641,10 @@ async function syncState(awardsOnly = false) {
     if (syncing || state !== previous || (dialog.open && !dialog.querySelector('.phone-qr'))) return;
     if (fresh && JSON.stringify(fresh) !== JSON.stringify(previous)) {
       applyState(fresh);
-      if (!phoneView && previous.connected && !fresh.connected) refreshCalendar();
+      if (!phoneView && previous.connected !== fresh.connected) refreshCalendar();
     }
     if (!phoneView) {
       playNextAward();
-      if (!awardsOnly && state.connected) refreshCalendar(false);
     }
   } catch {
     // Keep the board available and retry at the next interval.

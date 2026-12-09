@@ -20,4 +20,4 @@ A web app served locally by Docker on a Raspberry Pi. The iPad is currently used
 
 ## Capabilities and Constraints
 
-Display seven consecutive days of the family's existing shared calendar, starting today, with tomorrow and weekend plans easy to find. Support adding people and taking profile photos. Use round portraits with a distinct border color per person. Award one star at a time for helping out without tracking specific chores. Announce a winner every Sunday, then start a fresh round. The wall display should feel colorful and playful for children.
+Display the family's existing shared calendar in Monday–Sunday weeks, with today easy to find. Support adding people and taking profile photos. Use round portraits with a distinct border color per person. Award one star at a time for helping out without tracking specific chores. Start a fresh star round every Sunday. The wall display should feel colorful and playful for children.
